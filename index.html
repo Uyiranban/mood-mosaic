@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mood Mosaic — Capture your day in one tap</title>
+  <meta name="description" content="Capture your day in one tap with Mood Mosaic. A modern offline daily mood and memory logger." />
+  
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main Application Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Header / Navigation -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-logo">🧩</div>
+        <div class="brand-text">
+          <h1 class="brand-title">Mood Mosaic</h1>
+          <p class="brand-tagline">Capture your day in one tap.</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="app-nav">
+        <button class="nav-btn active" data-page="dashboard" title="Dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" data-page="add-memory" title="Add Memory">
+          <span class="nav-icon">✨</span>
+          <span class="nav-label">Add Memory</span>
+        </button>
+        <button class="nav-btn" data-page="timeline" title="Timeline">
+          <span class="nav-icon">📖</span>
+          <span class="nav-label">Timeline</span>
+        </button>
+        <button class="nav-btn" data-page="stats" title="Statistics">
+          <span class="nav-icon">📈</span>
+          <span class="nav-label">Stats</span>
+        </button>
+        <button class="nav-btn" data-page="calendar" title="Calendar">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">Calendar</span>
+        </button>
+      </nav>
+
+      <!-- Action Utilities -->
+      <div class="header-actions">
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme" aria-label="Toggle Dark/Light Theme">
+          <span class="theme-icon">🌙</span>
+        </button>
+        <button id="settings-btn" class="icon-btn" title="Backup & Settings" aria-label="Backup and Settings">
+          <span class="icon">⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container for SPA Sections -->
+    <main class="app-main">
+
+      <!-- SECTION 1: DASHBOARD -->
+      <section id="page-dashboard" class="page-section active">
+        <div class="dashboard-hero">
+          <div class="welcome-text">
+            <p class="current-date-badge" id="dash-current-date">Loading date...</p>
+            <h2 class="hero-heading">Welcome back to your Mosaic</h2>
+            <p class="hero-subtext">Reflect on your emotional journey and treasure daily memories.</p>
+          </div>
+          <button class="cta-btn pulse-glow" id="dash-add-btn">
+            <span class="btn-icon">➕</span>
+            <span>Add Today's Memory</span>
+          </button>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card glass-card">
+            <div class="stat-icon-wrapper blue">
+              <span>📚</span>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Memories</span>
+              <span class="stat-value" id="stat-total-count">0</span>
+            </div>
+          </div>
+
+          <div class="stat-card glass-card">
+            <div class="stat-icon-wrapper purple">
+              <span id="stat-frequent-emoji">😀</span>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Most Frequent Mood</span>
+              <span class="stat-value" id="stat-frequent-mood">None</span>
+            </div>
+          </div>
+
+          <div class="stat-card glass-card">
+            <div class="stat-icon-wrapper cyan">
+              <span>⭐</span>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Average Rating</span>
+              <span class="stat-value" id="stat-avg-rating">0.0 / 5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Memory Highlight Block -->
+        <div class="recent-memory-section">
+          <div class="section-header">
+            <h3><span class="header-icon">🌟</span> Recent Memory</h3>
+            <button class="link-btn" id="dash-view-all-btn">View All Timeline →</button>
+          </div>
+          <div id="recent-memory-container">
+            <!-- Dynamic Recent Memory Card JS rendered -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ADD / EDIT MEMORY -->
+      <section id="page-add-memory" class="page-section">
+        <div class="form-container glass-card">
+          <div class="form-header">
+            <h2 id="form-title">✨ Add New Memory</h2>
+            <p class="form-subtitle">Capture how you feel right now or reflect on a past moment.</p>
+          </div>
+
+          <form id="memory-form" novalidate>
+            <input type="hidden" id="memory-id" value="" />
+
+            <!-- Custom Date Field (Defaults to today) -->
+            <div class="form-group">
+              <label for="memory-date" class="form-label">
+                <span>Date</span>
+              </label>
+              <input type="date" id="memory-date" class="form-input" required />
+            </div>
+
+            <!-- Mood Selection Cards -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Select Your Mood <span class="required">*</span></span>
+              </label>
+              <div class="mood-selector" id="mood-selector">
+                <button type="button" class="mood-option" data-mood="Happy" data-emoji="😀" data-color="#F59E0B">
+                  <span class="mood-emoji">😀</span>
+                  <span class="mood-name">Happy</span>
+                </button>
+                <button type="button" class="mood-option" data-mood="Excited" data-emoji="😍" data-color="#EC4899">
+                  <span class="mood-emoji">😍</span>
+                  <span class="mood-name">Excited</span>
+                </button>
+                <button type="button" class="mood-option" data-mood="Calm" data-emoji="😌" data-color="#10B981">
+                  <span class="mood-emoji">😌</span>
+                  <span class="mood-name">Calm</span>
+                </button>
+                <button type="button" class="mood-option" data-mood="Sad" data-emoji="😢" data-color="#3B82F6">
+                  <span class="mood-emoji">😢</span>
+                  <span class="mood-name">Sad</span>
+                </button>
+                <button type="button" class="mood-option" data-mood="Angry" data-emoji="😡" data-color="#EF4444">
+                  <span class="mood-emoji">😡</span>
+                  <span class="mood-name">Angry</span>
+                </button>
+                <button type="button" class="mood-option" data-mood="Tired" data-emoji="😴" data-color="#8B5CF6">
+                  <span class="mood-emoji">😴</span>
+                  <span class="mood-name">Tired</span>
+                </button>
+                <button type="button" class="mood-option" data-mood="Motivated" data-emoji="🤩" data-color="#6366F1">
+                  <span class="mood-emoji">🤩</span>
+                  <span class="mood-name">Motivated</span>
+                </button>
+                <button type="button" class="mood-option" data-mood="Confident" data-emoji="😎" data-color="#06B6D4">
+                  <span class="mood-emoji">😎</span>
+                  <span class="mood-name">Confident</span>
+                </button>
+              </div>
+              <input type="hidden" id="selected-mood" required />
+              <input type="hidden" id="selected-emoji" required />
+              <div class="validation-msg" id="mood-val-msg">Please select a mood.</div>
+            </div>
+
+            <!-- Color Theme Picker -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Color Theme</span>
+                <span class="label-hint">(Customize memory accent color)</span>
+              </label>
+              <div class="color-picker-wrapper">
+                <div class="color-presets" id="color-presets">
+                  <button type="button" class="color-swatch" data-color="#6366F1" style="background:#6366F1;"></button>
+                  <button type="button" class="color-swatch" data-color="#8B5CF6" style="background:#8B5CF6;"></button>
+                  <button type="button" class="color-swatch" data-color="#06B6D4" style="background:#06B6D4;"></button>
+                  <button type="button" class="color-swatch" data-color="#10B981" style="background:#10B981;"></button>
+                  <button type="button" class="color-swatch" data-color="#F59E0B" style="background:#F59E0B;"></button>
+                  <button type="button" class="color-swatch" data-color="#EC4899" style="background:#EC4899;"></button>
+                  <button type="button" class="color-swatch" data-color="#EF4444" style="background:#EF4444;"></button>
+                </div>
+                <div class="custom-color-input">
+                  <label for="memory-color">Custom:</label>
+                  <input type="color" id="memory-color" value="#6366F1" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Memory Text -->
+            <div class="form-group">
+              <label for="memory-text" class="form-label">
+                <span>One-line Memory <span class="required">*</span></span>
+                <span class="char-counter" id="char-counter">0 / 120</span>
+              </label>
+              <textarea 
+                id="memory-text" 
+                class="form-textarea" 
+                rows="3" 
+                maxlength="120" 
+                placeholder="What made today memorable?"
+                required></textarea>
+              <div class="validation-msg" id="text-val-msg">Memory text cannot be empty.</div>
+            </div>
+
+            <!-- Rating Slider & Stars -->
+            <div class="form-group">
+              <label for="memory-rating" class="form-label">
+                <span>Rating</span>
+                <span class="rating-display" id="rating-display-val">5 Stars ⭐</span>
+              </label>
+              <div class="rating-picker">
+                <input type="range" id="memory-rating" min="1" max="5" value="5" step="1" class="range-slider" />
+                <div class="interactive-stars" id="interactive-stars">
+                  <span data-star="1">★</span>
+                  <span data-star="2">★</span>
+                  <span data-star="3">★</span>
+                  <span data-star="4">★</span>
+                  <span data-star="5" class="selected">★</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Image Upload -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Optional Photo</span>
+                <span class="label-hint">(PNG, JPG, WebP)</span>
+              </label>
+              <div class="image-upload-box" id="image-upload-box">
+                <input type="file" id="image-input" accept="image/*" class="file-input-hidden" />
+                <div class="upload-placeholder" id="upload-placeholder">
+                  <span class="upload-icon">📷</span>
+                  <p class="upload-text">Drag & drop photo here or <strong>browse</strong></p>
+                </div>
+                <div class="image-preview-wrapper hidden" id="image-preview-wrapper">
+                  <img id="image-preview" src="" alt="Memory preview" />
+                  <button type="button" id="remove-image-btn" class="remove-img-btn" title="Remove Photo">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+              <button type="button" class="secondary-btn" id="cancel-form-btn">Cancel</button>
+              <button type="submit" class="primary-btn ripple-btn" id="save-memory-btn">
+                <span>Save Memory</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- SECTION 3: MEMORY TIMELINE -->
+      <section id="page-timeline" class="page-section">
+        <div class="timeline-header">
+          <h2>📖 Memory Timeline</h2>
+          <p class="section-desc">Search, filter, and explore all your logged moments.</p>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="controls-bar glass-card">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="timeline-search" placeholder="Search memories..." />
+            <button id="clear-search-btn" class="clear-icon hidden" title="Clear Search">✕</button>
+          </div>
+
+          <div class="filter-group">
+            <label for="timeline-filter-mood" class="sr-only">Filter by Mood</label>
+            <select id="timeline-filter-mood" class="select-input">
+              <option value="ALL">All Moods</option>
+              <option value="Happy">😀 Happy</option>
+              <option value="Excited">😍 Excited</option>
+              <option value="Calm">😌 Calm</option>
+              <option value="Sad">😢 Sad</option>
+              <option value="Angry">😡 Angry</option>
+              <option value="Tired">😴 Tired</option>
+              <option value="Motivated">🤩 Motivated</option>
+              <option value="Confident">😎 Confident</option>
+            </select>
+
+            <label for="timeline-sort" class="sr-only">Sort Memories</label>
+            <select id="timeline-sort" class="select-input">
+              <option value="NEWEST">Newest First</option>
+              <option value="OLDEST">Oldest First</option>
+              <option value="HIGH_RATING">Highest Rating</option>
+              <option value="LOW_RATING">Lowest Rating</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Memories Cards Container -->
+        <div id="timeline-cards-list" class="timeline-cards-container">
+          <!-- Dynamically populated via script.js -->
+        </div>
+      </section>
+
+      <!-- SECTION 4: MOOD STATISTICS -->
+      <section id="page-stats" class="page-section">
+        <div class="stats-header">
+          <h2>📈 Mood Statistics</h2>
+          <p class="section-desc">Visual insights into your emotional patterns and ratings.</p>
+        </div>
+
+        <div class="stats-overview-cards">
+          <div class="stat-summary-box glass-card">
+            <span class="summary-label">Total Entries</span>
+            <span class="summary-val" id="stats-total-entries">0</span>
+          </div>
+
+          <div class="stat-summary-box glass-card">
+            <span class="summary-label">Highest Rated Mood</span>
+            <span class="summary-val" id="stats-highest-rated-mood">—</span>
+          </div>
+
+          <div class="stat-summary-box glass-card">
+            <span class="summary-label">Average Day Rating</span>
+            <span class="summary-val" id="stats-avg-rating-val">0.0 ★</span>
+          </div>
+        </div>
+
+        <!-- Custom HTML/CSS Charts -->
+        <div class="charts-grid">
+          <!-- Chart 1: Mood Frequency Bar Chart -->
+          <div class="chart-card glass-card">
+            <div class="chart-header">
+              <h3>Mood Frequency Breakdown</h3>
+              <span class="chart-sub">Distribution of recorded moods</span>
+            </div>
+            <div class="chart-body" id="mood-frequency-chart">
+              <!-- Rendered with HTML/CSS bars -->
+            </div>
+          </div>
+
+          <!-- Chart 2: Rating Distribution Chart -->
+          <div class="chart-card glass-card">
+            <div class="chart-header">
+              <h3>Rating Distribution</h3>
+              <span class="chart-sub">Frequency of 1–5 star days</span>
+            </div>
+            <div class="chart-body" id="rating-distribution-chart">
+              <!-- Rendered with HTML/CSS bars -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: CALENDAR VIEW -->
+      <section id="page-calendar" class="page-section">
+        <div class="calendar-header-block glass-card">
+          <div class="calendar-nav">
+            <button id="cal-prev-month" class="icon-btn-text">◄ Prev</button>
+            <h2 id="cal-month-year-title">July 2026</h2>
+            <button id="cal-next-month" class="icon-btn-text">Next ►</button>
+          </div>
+          <button id="cal-today-btn" class="secondary-btn btn-sm">Today</button>
+        </div>
+
+        <!-- Monthly Calendar Grid -->
+        <div class="calendar-wrapper glass-card">
+          <div class="calendar-days-header">
+            <span>Sun</span>
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div> <!-- End App Container -->
+
+  <!-- MODAL: View Memory Details -->
+  <div class="modal-overlay hidden" id="view-modal">
+    <div class="modal-box glass-card">
+      <button class="modal-close-btn" id="close-view-modal">✕</button>
+      <div id="view-modal-content">
+        <!-- JS rendered -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings / Backup / Restore -->
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-box glass-card">
+      <button class="modal-close-btn" id="close-settings-modal">✕</button>
+      <div class="modal-header">
+        <h3>⚙️ Settings & Data Backup</h3>
+      </div>
+      <div class="settings-body">
+        <div class="setting-item">
+          <div class="setting-text">
+            <h4>Export Backup</h4>
+            <p>Save all your memories as a portable JSON file.</p>
+          </div>
+          <button id="export-json-btn" class="secondary-btn btn-sm">Download JSON</button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <h4>Import Backup</h4>
+            <p>Restore memories from a JSON backup file.</p>
+          </div>
+          <label class="secondary-btn btn-sm import-label">
+            <span>Import JSON</span>
+            <input type="file" id="import-json-input" accept=".json" class="file-input-hidden" />
+          </label>
+        </div>
+
+        <div class="setting-item danger-zone">
+          <div class="setting-text">
+            <h4>Reset All Data</h4>
+            <p>Delete all saved memories permanently from local storage.</p>
+          </div>
+          <button id="clear-all-data-btn" class="danger-btn btn-sm">Delete All Data</button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <h4>Sample Data</h4>
+            <p>Load helpful sample memories if you want to explore stats & timeline.</p>
+          </div>
+          <button id="load-sample-btn" class="secondary-btn btn-sm">Load Sample Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmation Dialog -->
+  <div class="modal-overlay hidden" id="confirm-modal">
+    <div class="modal-box glass-card confirm-box">
+      <h3 id="confirm-modal-title">Confirm Action</h3>
+      <p id="confirm-modal-text">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="secondary-btn">Cancel</button>
+        <button id="confirm-ok-btn" class="danger-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Vanilla JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>

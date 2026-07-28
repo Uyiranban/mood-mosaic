@@ -1,0 +1,6 @@
+{
+  "name": "Mood Mosaic",
+  "description": "Capture your day in one tap with a daily mood and memory logger.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
